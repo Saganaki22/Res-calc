@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolution Calculator Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1729 100%);
+            min-height: 100vh;
+        }
+
+        /* Remove default number input arrows styling */
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Custom number input with dark theme */
+        .number-input {
+            background: #1e293b !important;
+            color: #fff !important;
+            border: 2px solid #334155 !important;
+            transition: all 0.2s ease;
+        }
+
+        .number-input:focus {
+            outline: none !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+
+        .number-input:hover {
+            border-color: #475569 !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        input[type="range"]::-webkit-slider-track {
+            background: #334155;
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        input[type="range"]::-moz-range-track {
+            background: #334155;
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            cursor: pointer;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+            margin-top: -8px;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            cursor: pointer;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.3), 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        input[type="range"]:hover::-moz-range-thumb {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.3), 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        input[type="range"]:active::-webkit-slider-thumb {
+            transform: scale(1.05);
+        }
+
+        input[type="range"]:active::-moz-range-thumb {
+            transform: scale(1.05);
+        }
+
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-light {
+            background: rgba(51, 65, 85, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Button active state */
+        .btn-active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+            border-color: #2563eb !important;
+        }
+
+        .btn-locked {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5) !important;
+        }
+
+        /* Transitions */
+        .transition-all {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Glow effects */
+        .glow-blue {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-6">
+
+    <div class="w-full max-w-6xl">
+        <!-- Main Container -->
+        <div class="glass rounded-3xl p-6 sm:p-8 shadow-2xl">
+            
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl sm:text-5xl font-black text-white mb-2 tracking-tight">Resolution Calculator</h1>
+                <p class="text-slate-400 text-sm sm:text-base">Professional resolution & aspect ratio tool</p>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Left Column: Controls -->
+                <div class="space-y-6">
+                    
+                    <!-- Divisible By -->
+                    <div class="glass-light rounded-2xl p-5">
+                        <label class="block text-sm font-bold text-slate-300 mb-3 tracking-wide">Divisible By</label>
+                        <input type="number" id="divisibleBy" value="8" min="1" max="64"
+                               class="number-input w-full rounded-xl px-4 py-3 text-center text-xl font-bold tracking-wider"
+                               onchange="handleDivisibilityChange()">
+                        <div class="mt-3 grid grid-cols-4 gap-2">
+                            <button onclick="setDivisible(1)" class="px-3 py-2 glass-light hover:bg-slate-600 text-slate-300 rounded-lg text-sm font-semibold transition-all">1</button>
+                            <button onclick="setDivisible(2)" class="px-3 py-2 glass-light hover:bg-slate-600 text-slate-300 rounded-lg text-sm font-semibold transition-all">2</button>
+                            <button onclick="setDivisible(8)" class="px-3 py-2 glass-light hover:bg-slate-600 text-slate-300 rounded-lg text-sm font-semibold transition-all">8</button>
+                            <button onclick="setDivisible(16)" class="px-3 py-2 glass-light hover:bg-slate-600 text-slate-300 rounded-lg text-sm font-semibold transition-all">16</button>
+                        </div>
+                    </div>
+
+                    <!-- Aspect Ratio Lock -->
+                    <div class="glass-light rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-bold text-slate-300 tracking-wide">Aspect Ratio</label>
+                            <button id="lockBtn" onclick="toggleLock()" 
+                                    class="px-4 py-2 glass-light hover:bg-slate-600 text-slate-300 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+                                <span id="lockIcon" class="text-lg">🔒</span>
+                                <span id="lockText">Locked</span>
+                            </button>
+                        </div>
+                        <div id="aspectDisplay" class="glass rounded-xl px-4 py-4 text-center text-2xl font-black text-white tracking-wide">
+                            16:9
+                        </div>
+                    </div>
+
+                    <!-- Orientation -->
+                    <div class="glass-light rounded-2xl p-5">
+                        <label class="block text-sm font-bold text-slate-300 mb-3 tracking-wide">Orientation</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setOrientation('landscape')" 
+                                    class="orientation-btn px-3 py-3 glass-light hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-bold transition-all"
+                                    data-orientation="landscape">
+                                Land
+                            </button>
+                            <button onclick="setOrientation('square')" 
+                                    class="orientation-btn px-3 py-3 glass-light hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-bold transition-all"
+                                    data-orientation="square">
+                                Square
+                            </button>
+                            <button onclick="setOrientation('portrait')" 
+                                    class="orientation-btn px-3 py-3 glass-light hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-bold transition-all"
+                                    data-orientation="portrait">
+                                Port
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Ratios -->
+                    <div class="glass-light rounded-2xl p-5">
+                        <label class="block text-sm font-bold text-slate-300 mb-3 tracking-wide">Quick Ratios</label>
+                        <div id="ratioButtons" class="space-y-2">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Display & Sliders -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- Resolution Display -->
+                    <div class="glass-light rounded-2xl p-8 glow-blue text-center fade-in">
+                        <div class="text-5xl sm:text-6xl font-black text-white mb-2 tracking-tight" id="resolutionDisplay">
+                            1920 × 1080
+                        </div>
+                        <div class="text-xl sm:text-2xl text-blue-400 font-bold mb-1" id="resolutionName">
+                            Full HD
+                        </div>
+                        <div class="text-sm text-slate-400" id="pixelCount">
+                            2,073,600 pixels (2.07 MP)
+                        </div>
+                    </div>
+
+                    <!-- Width Control -->
+                    <div class="glass-light rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <label class="text-sm font-bold text-slate-300 tracking-wide">Width</label>
+                            <input type="number" id="widthInput" value="1920" min="320" max="2560"
+                                   class="number-input w-32 rounded-lg px-4 py-2 text-center text-lg font-bold"
+                                   onblur="handleWidthChange()" onkeydown="if(event.key==='Enter') handleWidthChange()">
+                        </div>
+                        <input type="range" id="widthSlider" min="320" max="2560" value="1920" step="8"
+                               class="w-full" oninput="handleWidthSliderChange()">
+                        <div class="flex justify-between text-xs text-slate-500 mt-2 font-semibold">
+                            <span>320</span>
+                            <span>2560 (2K)</span>
+                        </div>
+                    </div>
+
+                    <!-- Height Control -->
+                    <div class="glass-light rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <label class="text-sm font-bold text-slate-300 tracking-wide">Height</label>
+                            <input type="number" id="heightInput" value="1080" min="180" max="2560"
+                                   class="number-input w-32 rounded-lg px-4 py-2 text-center text-lg font-bold"
+                                   onblur="handleHeightChange()" onkeydown="if(event.key==='Enter') handleHeightChange()">
+                        </div>
+                        <input type="range" id="heightSlider" min="180" max="2560" value="1080" step="8"
+                               class="w-full" oninput="handleHeightSliderChange()">
+                        <div class="flex justify-between text-xs text-slate-500 mt-2 font-semibold">
+                            <span>180</span>
+                            <span>2560 (2K)</span>
+                        </div>
+                    </div>
+
+                    <!-- Common Resolutions -->
+                    <div class="glass-light rounded-2xl p-6">
+                        <label class="block text-sm font-bold text-slate-300 mb-4 tracking-wide">Common Resolutions</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="commonResolutions">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * APPLICATION STATE
+         * Single source of truth for all calculator state
+         */
+        const state = {
+            width: 1920,
+            height: 1080,
+            divisibleBy: 8,
+            isLocked: true,
+            orientation: 'landscape',
+            lockedRatioW: 16,
+            lockedRatioH: 9
+        };
+
+        /**
+         * ASPECT RATIO PRESETS
+         * Organized by orientation for easy access
+         */
+        const ASPECT_RATIOS = {
+            landscape: [
+                { w: 21, h: 9, label: '21:9' },
+                { w: 16, h: 9, label: '16:9' },
+                { w: 16, h: 10, label: '16:10' },
+                { w: 4, h: 3, label: '4:3' },
+                { w: 5, h: 4, label: '5:4' },
+                { w: 2, h: 1, label: '2:1' }
+            ],
+            square: [
+                { w: 1, h: 1, label: '1:1' }
+            ],
+            portrait: [
+                { w: 9, h: 21, label: '9:21' },
+                { w: 9, h: 16, label: '9:16' },
+                { w: 10, h: 16, label: '10:16' },
+                { w: 3, h: 4, label: '3:4' },
+                { w: 4, h: 5, label: '4:5' },
+                { w: 1, h: 2, label: '1:2' }
+            ]
+        };
+
+        /**
+         * COMMON RESOLUTIONS
+         * Separated by orientation for better UX
+         */
+        const COMMON_RESOLUTIONS = {
+            landscape: [
+                { w: 1280, h: 720, name: 'HD' },
+                { w: 1920, h: 1080, name: 'Full HD' },
+                { w: 2560, h: 1440, name: 'QHD / 2K' },
+                { w: 1366, h: 768, name: 'WXGA' },
+                { w: 1600, h: 900, name: 'HD+' },
+                { w: 2560, h: 1080, name: 'UW FHD' }
+            ],
+            portrait: [
+                { w: 720, h: 1280, name: 'HD Portrait' },
+                { w: 1080, h: 1920, name: 'FHD Portrait' },
+                { w: 1440, h: 2560, name: 'QHD Portrait' },
+                { w: 1080, h: 2340, name: 'Mobile FHD+' },
+                { w: 1170, h: 2532, name: 'iPhone 13 Pro' },
+                { w: 1284, h: 2778, name: 'iPhone 14 Pro Max' }
+            ],
+            square: [
+                { w: 1080, h: 1080, name: 'Instagram' },
+                { w: 1200, h: 1200, name: 'Facebook' },
+                { w: 1440, h: 1440, name: 'Profile Pic' },
+                { w: 2048, h: 2048, name: 'Large Square' },
+                { w: 1000, h: 1000, name: 'Standard' },
+                { w: 512, h: 512, name: 'Icon' }
+            ]
+        };
+
+        /**
+         * UTILITY FUNCTIONS
+         */
+        
+        // Round value to nearest divisible number
+        function roundToDivisible(value) {
+            const rounded = Math.round(value / state.divisibleBy) * state.divisibleBy;
+            return Math.max(state.divisibleBy, rounded);
+        }
+
+        // Calculate greatest common divisor
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        // Get simplified aspect ratio string
+        function getAspectRatioString(w, h) {
+            const divisor = gcd(w, h);
+            return `${w / divisor}:${h / divisor}`;
+        }
+
+        // Format number with commas
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        /**
+         * CORE CALCULATION FUNCTIONS
+         */
+        
+        // Calculate height from width using locked ratio
+        function calculateHeightFromWidth(width) {
+            return roundToDivisible((width * state.lockedRatioH) / state.lockedRatioW);
+        }
+
+        // Calculate width from height using locked ratio
+        function calculateWidthFromHeight(height) {
+            return roundToDivisible((height * state.lockedRatioW) / state.lockedRatioH);
+        }
+
+        /**
+         * EVENT HANDLERS
+         */
+        
+        function setDivisible(value) {
+            document.getElementById('divisibleBy').value = value;
+            handleDivisibilityChange();
+        }
+
+        function handleDivisibilityChange() {
+            state.divisibleBy = parseInt(document.getElementById('divisibleBy').value) || 1;
+            state.divisibleBy = Math.max(1, Math.min(64, state.divisibleBy));
+            
+            // Recalculate dimensions respecting lock
+            if (state.isLocked) {
+                state.width = roundToDivisible(state.width);
+                state.height = calculateHeightFromWidth(state.width);
+            } else {
+                state.width = roundToDivisible(state.width);
+                state.height = roundToDivisible(state.height);
+            }
+            
+            updateDisplay();
+        }
+
+        function toggleLock() {
+            state.isLocked = !state.isLocked;
+            
+            if (state.isLocked) {
+                // Store current ratio when locking
+                const divisor = gcd(state.width, state.height);
+                state.lockedRatioW = state.width / divisor;
+                state.lockedRatioH = state.height / divisor;
+            }
+            
+            updateLockUI();
+        }
+
+        function updateLockUI() {
+            const icon = document.getElementById('lockIcon');
+            const text = document.getElementById('lockText');
+            const btn = document.getElementById('lockBtn');
+            
+            if (state.isLocked) {
+                icon.textContent = '🔒';
+                text.textContent = 'Locked';
+                btn.classList.add('btn-locked');
+            } else {
+                icon.textContent = '🔓';
+                text.textContent = 'Unlocked';
+                btn.classList.remove('btn-locked');
+            }
+        }
+
+        function setOrientation(orientation) {
+            state.orientation = orientation;
+            
+            // Auto-adjust dimensions based on orientation
+            if (orientation === 'portrait' && state.width > state.height) {
+                [state.width, state.height] = [state.height, state.width];
+                [state.lockedRatioW, state.lockedRatioH] = [state.lockedRatioH, state.lockedRatioW];
+            } else if (orientation === 'landscape' && state.width < state.height) {
+                [state.width, state.height] = [state.height, state.width];
+                [state.lockedRatioW, state.lockedRatioH] = [state.lockedRatioH, state.lockedRatioW];
+            } else if (orientation === 'square') {
+                const avg = Math.round((state.width + state.height) / 2);
+                state.width = state.height = roundToDivisible(avg);
+                state.lockedRatioW = state.lockedRatioH = 1;
+            }
+            
+            updateOrientationUI();
+            generateRatioButtons();
+            generateCommonResolutions();
+            updateDisplay();
+        }
+
+        function updateOrientationUI() {
+            document.querySelectorAll('.orientation-btn').forEach(btn => {
+                if (btn.dataset.orientation === state.orientation) {
+                    btn.classList.add('btn-active');
+                } else {
+                    btn.classList.remove('btn-active');
+                }
+            });
+        }
+
+        function setAspectRatio(w, h) {
+            // Lock and store this ratio
+            state.isLocked = true;
+            state.lockedRatioW = w;
+            state.lockedRatioH = h;
+            
+            // Recalculate height based on current width
+            state.height = calculateHeightFromWidth(state.width);
+            
+            updateLockUI();
+            updateDisplay();
+            highlightActiveRatio(w, h);
+        }
+
+        function highlightActiveRatio(w, h) {
+            document.querySelectorAll('.ratio-btn').forEach(btn => {
+                const [btnW, btnH] = btn.dataset.ratio.split(':').map(Number);
+                if (btnW === w && btnH === h) {
+                    btn.classList.add('btn-active');
+                } else {
+                    btn.classList.remove('btn-active');
+                }
+            });
+        }
+
+        function setResolution(w, h) {
+            state.width = w;
+            state.height = h;
+            
+            // Update locked ratio if locked
+            if (state.isLocked) {
+                const divisor = gcd(w, h);
+                state.lockedRatioW = w / divisor;
+                state.lockedRatioH = h / divisor;
+            }
+            
+            updateDisplay();
+        }
+
+        /**
+         * INPUT HANDLERS - THE CRITICAL ONES
+         */
+        
+        function handleWidthChange(event) {
+            const inputValue = document.getElementById('widthInput').value;
+            
+            // Allow empty input without snapping
+            if (inputValue === '' || inputValue === null) {
+                return;
+            }
+            
+            let newWidth = parseInt(inputValue);
+            if (isNaN(newWidth)) return;
+            
+            // Clamp to valid range
+            newWidth = Math.max(320, Math.min(2560, newWidth));
+            
+            // Snap to divisible value
+            newWidth = roundToDivisible(newWidth);
+            
+            state.width = newWidth;
+            
+            if (state.isLocked) {
+                // Use stored ratio, not current dimensions
+                state.height = calculateHeightFromWidth(newWidth);
+            }
+            
+            updateDisplay();
+        }
+
+        function handleWidthSliderChange() {
+            let newWidth = parseInt(document.getElementById('widthSlider').value);
+            newWidth = roundToDivisible(newWidth);
+            
+            state.width = newWidth;
+            
+            if (state.isLocked) {
+                state.height = calculateHeightFromWidth(newWidth);
+            }
+            
+            updateDisplay();
+        }
+
+        function handleHeightChange(event) {
+            const inputValue = document.getElementById('heightInput').value;
+            
+            // Allow empty input without snapping
+            if (inputValue === '' || inputValue === null) {
+                return;
+            }
+            
+            let newHeight = parseInt(inputValue);
+            if (isNaN(newHeight)) return;
+            
+            // Clamp to valid range
+            newHeight = Math.max(180, Math.min(2560, newHeight));
+            
+            // Snap to divisible value
+            newHeight = roundToDivisible(newHeight);
+            
+            state.height = newHeight;
+            
+            if (state.isLocked) {
+                // Use stored ratio, not current dimensions
+                state.width = calculateWidthFromHeight(newHeight);
+            }
+            
+            updateDisplay();
+        }
+
+        function handleHeightSliderChange() {
+            let newHeight = parseInt(document.getElementById('heightSlider').value);
+            newHeight = roundToDivisible(newHeight);
+            
+            state.height = newHeight;
+            
+            if (state.isLocked) {
+                state.width = calculateWidthFromHeight(newHeight);
+            }
+            
+            updateDisplay();
+        }
+
+        /**
+         * UI UPDATE FUNCTIONS
+         */
+        
+        function updateDisplay() {
+            // Update all inputs and sliders
+            document.getElementById('widthInput').value = state.width;
+            document.getElementById('widthSlider').value = state.width;
+            document.getElementById('heightInput').value = state.height;
+            document.getElementById('heightSlider').value = state.height;
+
+            // Update main display
+            document.getElementById('resolutionDisplay').textContent = `${state.width} × ${state.height}`;
+
+            // Update aspect ratio display - ALWAYS show the LOCKED ratio when locked
+            let aspectRatio;
+            if (state.isLocked) {
+                aspectRatio = `${state.lockedRatioW}:${state.lockedRatioH}`;
+            } else {
+                aspectRatio = getAspectRatioString(state.width, state.height);
+            }
+            document.getElementById('aspectDisplay').textContent = aspectRatio;
+
+            // Update pixel count
+            const pixels = state.width * state.height;
+            const megapixels = (pixels / 1000000).toFixed(2);
+            document.getElementById('pixelCount').textContent = `${formatNumber(pixels)} pixels (${megapixels} MP)`;
+
+            // Update resolution name
+            const resName = getResolutionName(state.width, state.height);
+            document.getElementById('resolutionName').textContent = resName;
+        }
+
+        function getResolutionName(w, h) {
+            // Check all common resolutions
+            const allResolutions = [
+                ...COMMON_RESOLUTIONS.landscape,
+                ...COMMON_RESOLUTIONS.portrait,
+                ...COMMON_RESOLUTIONS.square
+            ];
+            
+            for (const res of allResolutions) {
+                if (res.w === w && res.h === h) return res.name;
+            }
+
+            // Check by height for landscape
+            if (w > h) {
+                if (h === 720) return 'HD';
+                if (h === 1080) return 'Full HD';
+                if (h === 1440) return 'QHD / 2K';
+            }
+
+            // Check by width for portrait
+            if (h > w) {
+                if (w === 720) return 'HD Portrait';
+                if (w === 1080) return 'FHD Portrait';
+                if (w === 1440) return 'QHD Portrait';
+            }
+
+            return 'Custom Resolution';
+        }
+
+        /**
+         * UI GENERATION FUNCTIONS
+         */
+        
+        function generateRatioButtons() {
+            const container = document.getElementById('ratioButtons');
+            const ratios = ASPECT_RATIOS[state.orientation];
+            
+            container.innerHTML = ratios.map(({w, h, label}) => `
+                <button onclick="setAspectRatio(${w}, ${h})" 
+                        class="ratio-btn w-full px-4 py-3 glass-light hover:bg-slate-600 text-slate-300 rounded-xl text-sm font-bold transition-all"
+                        data-ratio="${w}:${h}">
+                    ${label}
+                </button>
+            `).join('');
+        }
+
+        function generateCommonResolutions() {
+            const container = document.getElementById('commonResolutions');
+            const resolutions = COMMON_RESOLUTIONS[state.orientation];
+            
+            container.innerHTML = resolutions.map(({w, h, name}) => `
+                <button onclick="setResolution(${w}, ${h})" 
+                        class="px-4 py-3 glass-light hover:bg-slate-600 text-slate-300 rounded-lg text-xs font-bold transition-all text-center leading-tight">
+                    <div class="text-white mb-1">${w}×${h}</div>
+                    <div class="text-slate-500 text-[10px]">${name}</div>
+                </button>
+            `).join('');
+        }
+
+        /**
+         * INITIALIZATION
+         */
+        function init() {
+            generateRatioButtons();
+            generateCommonResolutions();
+            updateOrientationUI();
+            updateLockUI();
+            updateDisplay();
+            
+            // Highlight the initial 16:9 ratio
+            highlightActiveRatio(16, 9);
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
